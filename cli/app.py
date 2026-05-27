@@ -37,10 +37,12 @@ from nakshatra.analysis.karaka import CharaKaraka, calculate_chara_karakas
 from nakshatra.analysis.sadesati import calculate_sade_sati, SadeSatiResult
 from nakshatra.analysis.maitri import calculate_maitri, MaitriResult
 from nakshatra.analysis.ashtakavarga import calculate_ashtakavarga, AshtakavargaResult
+from nakshatra.analysis.yoga import YogaCalculator, YogaMatch
 sys.path.insert(0, os.path.dirname(__file__))
 from drishti_display import print_aspect_matrix
 from maitri_display import print_maitri
 from ashtakavarga_display import print_ashtakavarga
+from yoga_display import print_yogas
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -674,6 +676,7 @@ def _main_menu(
     sade_sati: SadeSatiResult,
     maitri: MaitriResult,
     avarga: AshtakavargaResult,
+    yogas: list[YogaMatch],
 ) -> None:
     while True:
         print()
@@ -687,6 +690,7 @@ def _main_menu(
         print("   5. Sade Sati & Dhaiya")
         print("   6. Graha Maitri (Planetary Friendship)")
         print("   7. Ashtakavarga")
+        print("   8. Yoga Analysis")
         print("   0. Quit")
 
         choice = input("\n  Enter number: ").strip()
@@ -712,6 +716,9 @@ def _main_menu(
             input("\n  Press Enter to continue...")
         elif choice == "7":
             print_ashtakavarga(avarga)
+            input("\n  Press Enter to continue...")
+        elif choice == "8":
+            print_yogas(yogas)
             input("\n  Press Enter to continue...")
         else:
             print("  Invalid choice, try again.")
@@ -751,9 +758,10 @@ def main() -> None:
     lagna_pos = h.planet(Planet.ASCENDANT)
     assert lagna_pos is not None
     avarga = calculate_ashtakavarga(h.positions, lagna_pos.longitude)
+    yogas  = YogaCalculator().calculate(h)
     print("  Done.")
 
-    _main_menu(h, timeline, aspect_matrix, sade_sati, maitri, avarga)
+    _main_menu(h, timeline, aspect_matrix, sade_sati, maitri, avarga, yogas)
 
 
 if __name__ == "__main__":
