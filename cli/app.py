@@ -211,7 +211,7 @@ def _print_d1_detail(h: Horoscope) -> None:
     print(_SEP)
     print(
         f"  {'Planet':<10} {'H':>2}  {'Sign':<13} {'Deg in Sign':>12}  "
-        f"{'Nakshatra':<22} {'Pd'}  {'CK':<4}  Status"
+        f"{'Nakshatra':<22} {'Pd'}  {'Chara Karaka':<14}  Status"
     )
     print("  " + _SEP2)
 
@@ -227,7 +227,7 @@ def _print_d1_detail(h: Horoscope) -> None:
         print(
             f"  {label:<10} {house:>2}  {pos.sign.name.title():<13}"
             f" {_deg_in_sign(pos.longitude):>12}"
-            f"  {nak:<22} {pos.nakshatra_pada}     {ck:<4}  {status}"
+            f"  {nak:<22} {pos.nakshatra_pada}     {ck:<14}  {status}"
         )
 
 

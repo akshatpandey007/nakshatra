@@ -14,13 +14,13 @@ _KARAKA_PLANETS = [
 
 
 class CharaKaraka(str, Enum):
-    ATMAKARAKA      = "AK"    # Soul — highest degree
-    AMATYAKARAKA    = "AmK"   # Career/Minister
-    BHRATRIKARAKA   = "BK"    # Siblings
-    MATRIKARAKA     = "MK"    # Mother
-    PUTRAKARAKA     = "PK"    # Children
-    GNATIKARAKA     = "GK"    # Relatives
-    DARAKARAKA      = "DK"    # Spouse — lowest degree
+    ATMAKARAKA      = "Atmakaraka"    # Soul — highest degree
+    AMATYAKARAKA    = "Amatyakaraka"  # Career/Minister
+    BHRATRIKARAKA   = "Bhratrikaraka" # Siblings
+    MATRIKARAKA     = "Matrikaraka"   # Mother
+    PUTRAKARAKA     = "Putrakaraka"   # Children
+    GNATIKARAKA     = "Gnatikaraka"   # Relatives
+    DARAKARAKA      = "Darakaraka"    # Spouse — lowest degree
 
 
 _KARAKA_SEQUENCE = [
