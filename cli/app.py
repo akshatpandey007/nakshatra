@@ -35,8 +35,10 @@ from nakshatra.analysis.dasha.models import DashaPeriod
 from nakshatra.analysis.drishti import DrishtiCalculator
 from nakshatra.analysis.karaka import CharaKaraka, calculate_chara_karakas
 from nakshatra.analysis.sadesati import calculate_sade_sati, SadeSatiResult
+from nakshatra.analysis.maitri import calculate_maitri, MaitriResult
 sys.path.insert(0, os.path.dirname(__file__))
 from drishti_display import print_aspect_matrix
+from maitri_display import print_maitri
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -668,6 +670,7 @@ def _main_menu(
     timeline: DashaTimeline,
     aspect_matrix: object,
     sade_sati: SadeSatiResult,
+    maitri: MaitriResult,
 ) -> None:
     while True:
         print()
@@ -679,6 +682,7 @@ def _main_menu(
         print("   3. Vimshottari Dasha")
         print("   4. Graha Drishti (Planetary Aspects)")
         print("   5. Sade Sati & Dhaiya")
+        print("   6. Graha Maitri (Planetary Friendship)")
         print("   0. Quit")
 
         choice = input("\n  Enter number: ").strip()
@@ -698,6 +702,9 @@ def _main_menu(
             input("\n  Press Enter to continue...")
         elif choice == "5":
             _print_sade_sati(sade_sati)
+            input("\n  Press Enter to continue...")
+        elif choice == "6":
+            print_maitri(maitri)
             input("\n  Press Enter to continue...")
         else:
             print("  Invalid choice, try again.")
@@ -733,9 +740,10 @@ def main() -> None:
     aspect_matrix = DrishtiCalculator().calculate(h.positions)
     moon_sign_index = int(moon_pos.longitude / 30) % 12
     sade_sati = calculate_sade_sati(moon_sign_index, birth.datetime_utc.date())
+    maitri = calculate_maitri(h.positions)
     print("  Done.")
 
-    _main_menu(h, timeline, aspect_matrix, sade_sati)
+    _main_menu(h, timeline, aspect_matrix, sade_sati, maitri)
 
 
 if __name__ == "__main__":
