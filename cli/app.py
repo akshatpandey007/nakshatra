@@ -296,6 +296,11 @@ def _print_varga_detail(h: Horoscope, vt: VargaType, title: str) -> None:
 
 # ── menus ─────────────────────────────────────────────────────────────────────
 
+_VARGA_BY_N: dict[int, tuple[VargaType, str]] = {
+    int(vt): (vt, label) for vt, label in _VARGA_MENU
+}
+
+
 def _menu_divisional_charts(h: Horoscope) -> None:
     while True:
         print()
@@ -304,21 +309,40 @@ def _menu_divisional_charts(h: Horoscope) -> None:
         print(_SEP)
         for i, (_, label) in enumerate(_VARGA_MENU, 1):
             print(f"  {i:>2}. {label}")
-        print(f"  {'0':>2}. Back")
+        print(f"\n   N. Enter chart number directly (e.g. 9, 60)")
+        print(f"   0. Back")
 
-        choice = input("\n  Enter number: ").strip()
+        choice = input("\n  Enter number: ").strip().upper()
         if choice == "0":
             return
+
+        if choice == "N":
+            raw = input("  Chart number: ").strip()
+            try:
+                n = int(raw)
+                if n in _VARGA_BY_N:
+                    vt, label = _VARGA_BY_N[n]
+                    _print_varga_detail(h, vt, label.strip())
+                else:
+                    supported = ", ".join(f"D{k}" for k in sorted(_VARGA_BY_N))
+                    print(f"  D{n} is not a supported divisional chart.")
+                    print(f"  Supported: {supported}")
+            except ValueError:
+                print("  Invalid number.")
+            input("\n  Press Enter to continue...")
+            continue
+
         try:
             idx = int(choice) - 1
             if 0 <= idx < len(_VARGA_MENU):
                 vt, label = _VARGA_MENU[idx]
-                short_title = label.strip()
-                _print_varga_detail(h, vt, short_title)
+                _print_varga_detail(h, vt, label.strip())
             else:
                 print("  Invalid choice, try again.")
+                continue
         except ValueError:
             print("  Invalid choice, try again.")
+            continue
 
         input("\n  Press Enter to continue...")
 
@@ -418,6 +442,54 @@ def _print_maha_timeline(timeline: DashaTimeline) -> None:
         )
 
 
+_PLANET_NAME_MAP: dict[str, Planet] = {
+    name.lower(): planet
+    for planet, name in _PLANET_SHORT.items()
+}
+# extra aliases
+_PLANET_NAME_MAP.update({
+    "su": Planet.SUN, "mo": Planet.MOON, "ma": Planet.MARS,
+    "me": Planet.MERCURY, "ju": Planet.JUPITER, "ve": Planet.VENUS,
+    "sa": Planet.SATURN, "ra": Planet.RAHU, "ke": Planet.KETU,
+    "rahu": Planet.RAHU, "ketu": Planet.KETU,
+})
+
+
+def _print_planet_dasha_tree(timeline: DashaTimeline, planet: Planet) -> None:
+    from datetime import date as _date
+    today = _date.today()
+
+    md = next((m for m in timeline.maha_dashas if m.lord == planet), None)
+    if md is None:
+        print(f"  {_PLANET_SHORT[planet]} Maha Dasha not found in this timeline.")
+        return
+
+    name = _PLANET_SHORT[planet]
+    years = round((md.end - md.start).days / 365.25, 1)
+    active_md = "  ◀ CURRENT" if md.contains(today) else ""
+
+    print()
+    print(_SEP)
+    print(f"  {(name + ' MAHA DASHA'):^76}")
+    print(_SEP)
+    print(f"  {_fmt_date(md.start)}  →  {_fmt_date(md.end)}   ({years} years){active_md}")
+    print()
+
+    for ad in md.sub_periods:
+        active_ad = " ◀ current" if ad.contains(today) else ""
+        print(
+            f"  {_PLANET_SHORT[ad.lord]:<10}  "
+            f"{_fmt_date(ad.start)} → {_fmt_date(ad.end)}{active_ad}"
+        )
+        for pd in ad.sub_periods:
+            active_pd = " ◀" if pd.contains(today) else ""
+            print(
+                f"      {_PLANET_SHORT[pd.lord]:<10}  "
+                f"{_fmt_date(pd.start)} → {_fmt_date(pd.end)}{active_pd}"
+            )
+        print()
+
+
 def _print_antar_timeline(md: DashaPeriod) -> None:
     from datetime import date as _date
     today = _date.today()
@@ -449,6 +521,7 @@ def _menu_dasha(h: Horoscope, timeline: DashaTimeline) -> None:
         print("   3. Antar Dashas for current Maha Dasha")
         print("   4. Antar Dashas for any Maha Dasha")
         print("   5. Lookup any date")
+        print("   6. Full tree for a planet  (e.g. Moon, Rahu, Sa)")
         print("   0. Back")
 
         choice = input("\n  Enter number: ").strip()
@@ -492,6 +565,16 @@ def _menu_dasha(h: Horoscope, timeline: DashaTimeline) -> None:
                 _print_snapshot(timeline, lookup)
             except ValueError:
                 print("  Invalid date format. Use YYYY-MM-DD.")
+            input("\n  Press Enter to continue...")
+
+        elif choice == "6":
+            names = ", ".join(sorted({n for n in _PLANET_NAME_MAP if len(n) > 2}))
+            raw = input(f"\n  Planet name ({names}): ").strip().lower()
+            planet = _PLANET_NAME_MAP.get(raw)
+            if planet is None:
+                print(f"  Unknown planet '{raw}'. Try: {names}")
+            else:
+                _print_planet_dasha_tree(timeline, planet)
             input("\n  Press Enter to continue...")
 
         else:
