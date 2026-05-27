@@ -36,9 +36,11 @@ from nakshatra.analysis.drishti import DrishtiCalculator
 from nakshatra.analysis.karaka import CharaKaraka, calculate_chara_karakas
 from nakshatra.analysis.sadesati import calculate_sade_sati, SadeSatiResult
 from nakshatra.analysis.maitri import calculate_maitri, MaitriResult
+from nakshatra.analysis.ashtakavarga import calculate_ashtakavarga, AshtakavargaResult
 sys.path.insert(0, os.path.dirname(__file__))
 from drishti_display import print_aspect_matrix
 from maitri_display import print_maitri
+from ashtakavarga_display import print_ashtakavarga
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -671,6 +673,7 @@ def _main_menu(
     aspect_matrix: object,
     sade_sati: SadeSatiResult,
     maitri: MaitriResult,
+    avarga: AshtakavargaResult,
 ) -> None:
     while True:
         print()
@@ -683,6 +686,7 @@ def _main_menu(
         print("   4. Graha Drishti (Planetary Aspects)")
         print("   5. Sade Sati & Dhaiya")
         print("   6. Graha Maitri (Planetary Friendship)")
+        print("   7. Ashtakavarga")
         print("   0. Quit")
 
         choice = input("\n  Enter number: ").strip()
@@ -705,6 +709,9 @@ def _main_menu(
             input("\n  Press Enter to continue...")
         elif choice == "6":
             print_maitri(maitri)
+            input("\n  Press Enter to continue...")
+        elif choice == "7":
+            print_ashtakavarga(avarga)
             input("\n  Press Enter to continue...")
         else:
             print("  Invalid choice, try again.")
@@ -741,9 +748,12 @@ def main() -> None:
     moon_sign_index = int(moon_pos.longitude / 30) % 12
     sade_sati = calculate_sade_sati(moon_sign_index, birth.datetime_utc.date())
     maitri = calculate_maitri(h.positions)
+    lagna_pos = h.planet(Planet.ASCENDANT)
+    assert lagna_pos is not None
+    avarga = calculate_ashtakavarga(h.positions, lagna_pos.longitude)
     print("  Done.")
 
-    _main_menu(h, timeline, aspect_matrix, sade_sati, maitri)
+    _main_menu(h, timeline, aspect_matrix, sade_sati, maitri, avarga)
 
 
 if __name__ == "__main__":
