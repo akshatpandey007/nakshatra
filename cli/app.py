@@ -33,6 +33,7 @@ from nakshatra.core.enums.sign import Sign
 from nakshatra.analysis.dasha import VimshottariCalculator, DashaTimeline
 from nakshatra.analysis.dasha.models import DashaPeriod
 from nakshatra.analysis.drishti import DrishtiCalculator
+from nakshatra.analysis.karaka import CharaKaraka, calculate_chara_karakas
 sys.path.insert(0, os.path.dirname(__file__))
 from drishti_display import print_aspect_matrix
 
@@ -202,13 +203,15 @@ def _house_number(planet_sign: Sign, lagna_sign: Sign) -> int:
 
 def _print_d1_detail(h: Horoscope) -> None:
     lagna_sign = h.houses.asc_sign
+    karakas = calculate_chara_karakas(h.positions)
+
     print()
     print(_SEP)
     print(f"  {'D1 — RASI CHART (Birth Chart)':^76}")
     print(_SEP)
     print(
         f"  {'Planet':<10} {'H':>2}  {'Sign':<13} {'Deg in Sign':>12}  "
-        f"{'Nakshatra':<22} {'Pd'}  Status"
+        f"{'Nakshatra':<22} {'Pd'}  {'CK':<4}  Status"
     )
     print("  " + _SEP2)
 
@@ -220,10 +223,11 @@ def _print_d1_detail(h: Horoscope) -> None:
         house  = _house_number(pos.sign, lagna_sign)
         status = _status(planet, pos.longitude, pos.is_retrograde)
         nak    = pos.nakshatra.name.replace("_", " ").title()
+        ck     = karakas[planet].value if planet in karakas else ""
         print(
             f"  {label:<10} {house:>2}  {pos.sign.name.title():<13}"
             f" {_deg_in_sign(pos.longitude):>12}"
-            f"  {nak:<22} {pos.nakshatra_pada}     {status}"
+            f"  {nak:<22} {pos.nakshatra_pada}     {ck:<4}  {status}"
         )
 
 
