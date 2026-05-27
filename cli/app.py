@@ -24,6 +24,8 @@ from nakshatra.core import (
 )
 from nakshatra.core.enums.dignity import get_dignity, get_dignity_from_sign
 from nakshatra.core.enums.sign import Sign
+from nakshatra.analysis.dasha import VimshottariCalculator, DashaTimeline
+from nakshatra.analysis.dasha.models import DashaPeriod
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -315,7 +317,182 @@ def _menu_divisional_charts(h: Horoscope) -> None:
         input("\n  Press Enter to continue...")
 
 
-def _main_menu(h: Horoscope) -> None:
+# ── dasha display ─────────────────────────────────────────────────────────────
+
+_PLANET_SHORT = {
+    Planet.SUN: "Sun", Planet.MOON: "Moon", Planet.MARS: "Mars",
+    Planet.MERCURY: "Mercury", Planet.JUPITER: "Jupiter", Planet.VENUS: "Venus",
+    Planet.SATURN: "Saturn", Planet.RAHU: "Rahu", Planet.KETU: "Ketu",
+}
+
+
+def _fmt_date(d: object) -> str:
+    from datetime import date as _date
+    assert isinstance(d, _date)
+    return d.strftime("%d %b %Y")
+
+
+def _fmt_remaining(period: DashaPeriod, on: object) -> str:
+    from datetime import date as _date
+    assert isinstance(on, _date)
+    y, m, d = period.duration_remaining(on)
+    parts = []
+    if y:
+        parts.append(f"{y}y")
+    if m:
+        parts.append(f"{m}m")
+    if d or not parts:
+        parts.append(f"{d}d")
+    return " ".join(parts) + " remaining"
+
+
+def _print_snapshot(timeline: DashaTimeline, on: object) -> None:
+    from datetime import date as _date
+    assert isinstance(on, _date)
+
+    md, ad, pd = timeline.current_snapshot(on)
+    next_md = timeline.next_maha(on)
+    next_ad = timeline.next_antar(on)
+    next_pd = timeline.next_pratyantar(on)
+
+    print()
+    print(_SEP)
+    print(f"  {'VIMSHOTTARI DASHA — ' + on.strftime('%d %b %Y'):^76}")
+    print(_SEP)
+
+    if md is None:
+        print("  No dasha active on this date (outside 120-year span).")
+        return
+
+    print(f"  {'Maha Dasha':<16} {_PLANET_SHORT[md.lord]:<12}"
+          f"  {_fmt_date(md.start)} → {_fmt_date(md.end)}"
+          f"   ({_fmt_remaining(md, on)})")
+
+    if ad:
+        print(f"  {'Antar Dasha':<16} {_PLANET_SHORT[ad.lord]:<12}"
+              f"  {_fmt_date(ad.start)} → {_fmt_date(ad.end)}"
+              f"   ({_fmt_remaining(ad, on)})")
+
+    if pd:
+        print(f"  {'Pratyantar':<16} {_PLANET_SHORT[pd.lord]:<12}"
+              f"  {_fmt_date(pd.start)} → {_fmt_date(pd.end)}"
+              f"   ({_fmt_remaining(pd, on)})")
+
+    print()
+    print("  " + "─" * 78)
+    print(f"  {'UPCOMING':}")
+    print("  " + "─" * 78)
+
+    if next_pd:
+        print(f"  Next Pratyantar   {_PLANET_SHORT[next_pd.lord]:<12}"
+              f"  {_fmt_date(next_pd.start)} → {_fmt_date(next_pd.end)}")
+    if next_ad:
+        print(f"  Next Antar Dasha  {_PLANET_SHORT[next_ad.lord]:<12}"
+              f"  {_fmt_date(next_ad.start)} → {_fmt_date(next_ad.end)}")
+    if next_md:
+        print(f"  Next Maha Dasha   {_PLANET_SHORT[next_md.lord]:<12}"
+              f"  {_fmt_date(next_md.start)} → {_fmt_date(next_md.end)}")
+
+
+def _print_maha_timeline(timeline: DashaTimeline) -> None:
+    from datetime import date as _date
+    today = _date.today()
+    print()
+    print(_SEP)
+    print(f"  {'MAHA DASHA TIMELINE':^76}")
+    print(_SEP)
+    print(f"  {'Planet':<12} {'Start':<14} {'End':<14} {'Years':>5}  {'Current?'}")
+    print("  " + _SEP2)
+    for md in timeline.maha_dashas:
+        active = "◀  YOU ARE HERE" if md.contains(today) else ""
+        years = round((md.end - md.start).days / 365.25, 1)
+        print(
+            f"  {_PLANET_SHORT[md.lord]:<12} {_fmt_date(md.start):<14}"
+            f" {_fmt_date(md.end):<14} {years:>5}  {active}"
+        )
+
+
+def _print_antar_timeline(md: DashaPeriod) -> None:
+    from datetime import date as _date
+    today = _date.today()
+    print()
+    print(_SEP)
+    print(f"  {('ANTAR DASHAS — ' + _PLANET_SHORT[md.lord] + ' Maha Dasha'):^76}")
+    print(_SEP)
+    print(f"  {'Planet':<12} {'Start':<14} {'End':<14}  {'Current?'}")
+    print("  " + _SEP2)
+    for ad in md.sub_periods:
+        active = "◀  current" if ad.contains(today) else ""
+        print(
+            f"  {_PLANET_SHORT[ad.lord]:<12} {_fmt_date(ad.start):<14}"
+            f" {_fmt_date(ad.end):<14}  {active}"
+        )
+
+
+def _menu_dasha(h: Horoscope, timeline: DashaTimeline) -> None:
+    from datetime import date as _date, datetime as _datetime
+    today = _date.today()
+
+    while True:
+        print()
+        print(_SEP)
+        print(f"  {'VIMSHOTTARI DASHA':^76}")
+        print(_SEP)
+        print("   1. Current period (today)")
+        print("   2. Full Maha Dasha timeline")
+        print("   3. Antar Dashas for current Maha Dasha")
+        print("   4. Antar Dashas for any Maha Dasha")
+        print("   5. Lookup any date")
+        print("   0. Back")
+
+        choice = input("\n  Enter number: ").strip()
+
+        if choice == "0":
+            return
+
+        elif choice == "1":
+            _print_snapshot(timeline, today)
+            input("\n  Press Enter to continue...")
+
+        elif choice == "2":
+            _print_maha_timeline(timeline)
+            input("\n  Press Enter to continue...")
+
+        elif choice == "3":
+            md, _, _ = timeline.current_snapshot(today)
+            if md:
+                _print_antar_timeline(md)
+            else:
+                print("  No active Maha Dasha today.")
+            input("\n  Press Enter to continue...")
+
+        elif choice == "4":
+            _print_maha_timeline(timeline)
+            raw = input("\n  Enter Maha Dasha number (1–9): ").strip()
+            try:
+                idx = int(raw) - 1
+                if 0 <= idx < len(timeline.maha_dashas):
+                    _print_antar_timeline(timeline.maha_dashas[idx])
+                else:
+                    print("  Invalid number.")
+            except ValueError:
+                print("  Invalid input.")
+            input("\n  Press Enter to continue...")
+
+        elif choice == "5":
+            raw = input("\n  Enter date (YYYY-MM-DD): ").strip()
+            try:
+                lookup = _datetime.strptime(raw, "%Y-%m-%d").date()
+                _print_snapshot(timeline, lookup)
+            except ValueError:
+                print("  Invalid date format. Use YYYY-MM-DD.")
+            input("\n  Press Enter to continue...")
+
+        else:
+            print("  Invalid choice, try again.")
+
+
+def _main_menu(h: Horoscope, timeline: DashaTimeline) -> None:
     while True:
         print()
         print(_SEP)
@@ -323,6 +500,7 @@ def _main_menu(h: Horoscope) -> None:
         print(_SEP)
         print("   1. Birth Chart (D1 — full detail)")
         print("   2. Divisional Charts")
+        print("   3. Vimshottari Dasha")
         print("   0. Quit")
 
         choice = input("\n  Enter number: ").strip()
@@ -335,6 +513,8 @@ def _main_menu(h: Horoscope) -> None:
             input("\n  Press Enter to continue...")
         elif choice == "2":
             _menu_divisional_charts(h)
+        elif choice == "3":
+            _menu_dasha(h, timeline)
         else:
             print("  Invalid choice, try again.")
 
@@ -351,9 +531,13 @@ def main() -> None:
 
     print("\n  Computing chart...")
     h = HoroscopeCalculator().calculate(birth)
+
+    moon_pos = h.planet(Planet.MOON)
+    assert moon_pos is not None
+    timeline = VimshottariCalculator().calculate(moon_pos, birth.datetime_utc.date())
     print("  Done.")
 
-    _main_menu(h)
+    _main_menu(h, timeline)
 
 
 if __name__ == "__main__":
