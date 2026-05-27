@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(python:*)",
+      "Bash(ruff:*)",
+      "Bash(mypy:*)",
+      "Bash(pip:*)",
+      "Bash(uv:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd /Users/akshat/Projects/nakshatra && ruff check --select E,F,I $(git diff --name-only HEAD 2>/dev/null | grep '\\.py$' | head -5 | tr '\\n' ' ') 2>/dev/null | head -20 || true"
+          }
+        ]
+      }
+    ]
+  }
+}
