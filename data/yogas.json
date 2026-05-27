@@ -1,0 +1,1533 @@
+{
+  "version": "1.0",
+  "note": "Compiled from BPHS, Phaladeepika, Jataka Parijata, Sarvartha Chintamani. Conditions use whole-sign houses from Lagna unless stated otherwise.",
+
+  "condition_grammar": {
+    "operators": {
+      "all": "All child conditions must be true (AND)",
+      "any": "At least one child condition must be true (OR)",
+      "not": "Child condition must be false (NOT)"
+    },
+    "leaf_types": {
+      "planet_in_house":              "planet in one of the listed house numbers (1-12 from Lagna)",
+      "planet_in_house_type":         "planet in kendra(1,4,7,10) / trikona(1,5,9) / dusthana(6,8,12) / upachaya(3,6,10,11) / maraka(2,7)",
+      "planet_dignity":               "planet dignity: exalted / own / moolatrikona / friendly / neutral / enemy / debilitated",
+      "planet_navamsa_dignity":       "planet's D9 sign dignity (same values as planet_dignity)",
+      "planet_in_kendra_from_planet": "planet occupies a kendra (1,4,7,10) counted from from_planet's sign",
+      "planet_in_nth_from_planet":    "planet is in house n counted from from_planet's sign",
+      "planets_conjunct":             "all listed planets are in the same sign",
+      "lords_related":                "lords of two houses are conjunct OR in mutual aspect OR in sign exchange (parivartana)",
+      "lord_in_house":                "lord of house lord_of is in one of the listed houses",
+      "lord_in_house_type":           "lord of house lord_of is in kendra / trikona / dusthana / upachaya",
+      "lord_dignity":                 "lord of house lord_of has one of the listed dignity values",
+      "lord_exalted_or_own":          "lord of house lord_of is exalted, own, or moolatrikona",
+      "house_has_planet":             "house contains a planet of type: any / benefic / malefic / or specific planet name",
+      "house_empty":                  "listed houses contain no planets",
+      "planet_combust":               "planet is within Sun's combust orb (varies by planet)",
+      "papa_kartari":                 "planet is hemmed between natural malefics in adjacent signs (12th and 2nd from planet's sign)",
+      "shubha_kartari":               "planet is hemmed between natural benefics in adjacent signs",
+      "mutual_aspect":                "the two listed planets aspect each other",
+      "planet_aspects_planet":        "aspecting planet aspects aspected planet",
+      "planet_aspects_house":         "planet aspects the listed house",
+      "all_planets_in_sign_type":     "all 7 planets are in signs of type: movable(Ar,Ca,Li,Cp) / fixed(Ta,Le,Sc,Aq) / dual(Ge,Vi,Sg,Pi)",
+      "all_planets_in_house_type":    "all 7 planets are in houses of the listed type",
+      "has_debilitated_planet":       "at least one of the 7 planets is debilitated",
+      "debilitated_dispositor_in_kendra":          "lord of the sign where a debilitated planet sits is in kendra from Lagna or Moon",
+      "debilitated_exaltation_lord_in_kendra":     "lord of the exaltation sign of the debilitated planet is in kendra from Lagna or Moon",
+      "debilitated_planet_aspected_by_dispositor": "the debilitated planet is aspected by the lord of the sign it occupies",
+      "debilitated_planet_navamsa_strong":         "the debilitated planet is exalted or in own sign in D9",
+      "kala_sarpa":                   "all 7 planets (excluding Rahu/Ketu) are on one side of the Rahu-Ketu axis",
+      "birth_is_day":                 "birth is during daytime (Sun above the horizon)",
+      "lagna_sign_type":              "Lagna sign is: odd(1,3,5,7,9,11) / even(2,4,6,8,10,12) / movable / fixed / dual"
+    },
+    "planet_values":    ["SUN","MOON","MARS","MERCURY","JUPITER","VENUS","SATURN","RAHU","KETU"],
+    "dignity_values":   ["exalted","own","moolatrikona","friendly","neutral","enemy","debilitated"],
+    "house_type_values":["kendra","trikona","dusthana","upachaya","maraka"],
+    "sign_type_values": ["movable","fixed","dual","odd","even"]
+  },
+
+  "categories": {
+    "pancha_mahapurusha": "Five Great Person Yogas — Mars/Mercury/Jupiter/Venus/Saturn in own or exalted sign in kendra",
+    "raj":                "Raj Yogas — authority, power, success in life",
+    "dhana":              "Dhana Yogas — wealth and material prosperity",
+    "chandra":            "Chandra Yogas — Moon-based planetary combinations",
+    "surya":              "Surya Yogas — Sun-based planetary combinations",
+    "special":            "Special and famous named yogas",
+    "nabhasa":            "Nabhasa Yogas — patterns of planetary distribution",
+    "arishta":            "Arishta Yogas — afflictions, doshas, and challenges"
+  },
+
+  "yogas": [
+
+    {
+      "id": "ruchaka",
+      "name": "Ruchaka Yoga",
+      "category": "pancha_mahapurusha",
+      "source": "BPHS Ch.36 v.1-4",
+      "description": "Mars in own sign (Aries, Scorpio) or exaltation (Capricorn) in a kendra house",
+      "effects": "Courageous, strong physique, commander-like, victory over enemies, famous, long-lived",
+      "conditions": {
+        "all": [
+          { "type": "planet_dignity",       "planet": "MARS", "values": ["own","moolatrikona","exalted"] },
+          { "type": "planet_in_house_type", "planet": "MARS", "house_type": "kendra" }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_combust",         "planet": "MARS" },
+        { "type": "planet_navamsa_dignity", "planet": "MARS", "values": ["debilitated","enemy"] },
+        { "type": "papa_kartari",           "planet": "MARS" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity",  "planet": "MARS", "values": ["exalted"] },
+          { "type": "planet_in_house", "planet": "MARS", "houses": [1] }
+        ],
+        "strong": [
+          { "type": "planet_dignity",         "planet": "MARS", "values": ["own","moolatrikona"] },
+          { "type": "planet_navamsa_dignity", "planet": "MARS", "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "planet_in_house",        "planet": "MARS", "houses": [7] },
+          { "type": "planet_aspects_planet",  "aspecting": "SATURN", "aspected": "MARS" }
+        ]
+      }
+    },
+
+    {
+      "id": "bhadra",
+      "name": "Bhadra Yoga",
+      "category": "pancha_mahapurusha",
+      "source": "BPHS Ch.36 v.5-8",
+      "description": "Mercury in own sign (Gemini, Virgo) or exaltation (Virgo) in a kendra house",
+      "effects": "Intelligent, eloquent, learned, sharp memory, business acumen, long-lived",
+      "conditions": {
+        "all": [
+          { "type": "planet_dignity",       "planet": "MERCURY", "values": ["own","moolatrikona","exalted"] },
+          { "type": "planet_in_house_type", "planet": "MERCURY", "house_type": "kendra" }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_combust",         "planet": "MERCURY" },
+        { "type": "planet_navamsa_dignity", "planet": "MERCURY", "values": ["debilitated","enemy"] },
+        { "type": "papa_kartari",           "planet": "MERCURY" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity",  "planet": "MERCURY", "values": ["exalted"] },
+          { "type": "planet_in_house", "planet": "MERCURY", "houses": [1] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "MERCURY", "values": ["exalted","own","moolatrikona"] },
+          { "type": "shubha_kartari",         "planet": "MERCURY" }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "MARS",   "aspected": "MERCURY" },
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "MERCURY" }
+        ]
+      }
+    },
+
+    {
+      "id": "hamsa",
+      "name": "Hamsa Yoga",
+      "category": "pancha_mahapurusha",
+      "source": "BPHS Ch.36 v.9-12",
+      "description": "Jupiter in own sign (Sagittarius, Pisces) or exaltation (Cancer) in a kendra house",
+      "effects": "Righteous, devout, handsome, respected, learned in scriptures, kind, prosperous",
+      "conditions": {
+        "all": [
+          { "type": "planet_dignity",       "planet": "JUPITER", "values": ["own","moolatrikona","exalted"] },
+          { "type": "planet_in_house_type", "planet": "JUPITER", "house_type": "kendra" }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_navamsa_dignity", "planet": "JUPITER", "values": ["debilitated","enemy"] },
+        { "type": "papa_kartari",           "planet": "JUPITER" },
+        { "type": "planets_conjunct",       "planets": ["JUPITER","RAHU"] },
+        { "type": "planets_conjunct",       "planets": ["JUPITER","KETU"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity",  "planet": "JUPITER", "values": ["exalted"] },
+          { "type": "planet_in_house", "planet": "JUPITER", "houses": [1] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "JUPITER", "values": ["exalted","own","moolatrikona"] },
+          { "type": "shubha_kartari",         "planet": "JUPITER" }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "JUPITER" }
+        ]
+      }
+    },
+
+    {
+      "id": "malavya",
+      "name": "Malavya Yoga",
+      "category": "pancha_mahapurusha",
+      "source": "BPHS Ch.36 v.13-16",
+      "description": "Venus in own sign (Taurus, Libra) or exaltation (Pisces) in a kendra house",
+      "effects": "Handsome, charming, wealthy, blessed with comforts and vehicles, happy marital life",
+      "conditions": {
+        "all": [
+          { "type": "planet_dignity",       "planet": "VENUS", "values": ["own","moolatrikona","exalted"] },
+          { "type": "planet_in_house_type", "planet": "VENUS", "house_type": "kendra" }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_navamsa_dignity", "planet": "VENUS", "values": ["debilitated","enemy"] },
+        { "type": "papa_kartari",           "planet": "VENUS" },
+        { "type": "planet_combust",         "planet": "VENUS" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity",  "planet": "VENUS", "values": ["exalted"] },
+          { "type": "planet_in_house", "planet": "VENUS", "houses": [1] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "VENUS", "values": ["exalted","own","moolatrikona"] },
+          { "type": "shubha_kartari",         "planet": "VENUS" }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "VENUS" },
+          { "type": "planet_in_house",       "planet": "VENUS", "houses": [7] }
+        ]
+      }
+    },
+
+    {
+      "id": "sasa",
+      "name": "Sasa Yoga",
+      "category": "pancha_mahapurusha",
+      "source": "BPHS Ch.36 v.17-20",
+      "description": "Saturn in own sign (Capricorn, Aquarius) or exaltation (Libra) in a kendra house",
+      "effects": "Leader of masses, disciplined, long-lived, politically powerful, commands large groups",
+      "conditions": {
+        "all": [
+          { "type": "planet_dignity",       "planet": "SATURN", "values": ["own","moolatrikona","exalted"] },
+          { "type": "planet_in_house_type", "planet": "SATURN", "house_type": "kendra" }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_navamsa_dignity", "planet": "SATURN", "values": ["debilitated","enemy"] },
+        { "type": "papa_kartari",           "planet": "SATURN" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity",  "planet": "SATURN", "values": ["exalted"] },
+          { "type": "planet_in_house", "planet": "SATURN", "houses": [1] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "SATURN", "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "MARS", "aspected": "SATURN" }
+        ]
+      }
+    },
+
+    {
+      "id": "raj_1_5",
+      "name": "Raj Yoga — Lagna & 5th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of Lagna (1st) and lord of 5th house are related (conjunct, mutual aspect, or exchange)",
+      "effects": "Authority, leadership, name and fame, intelligent and powerful progeny",
+      "conditions": {
+        "type": "lords_related", "houses": [1, 5]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 1, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 5, "values": ["debilitated"] },
+        { "any": [
+          { "type": "lord_in_house_type", "lord_of": 1, "house_type": "dusthana" },
+          { "type": "lord_in_house_type", "lord_of": 5, "house_type": "dusthana" }
+        ]}
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 1 },
+          { "type": "lord_exalted_or_own", "lord_of": 5 }
+        ],
+        "strong": [
+          { "any": [
+            { "type": "lord_in_house_type", "lord_of": 1, "house_type": "kendra" },
+            { "type": "lord_in_house_type", "lord_of": 1, "house_type": "trikona" }
+          ]},
+          { "type": "lord_dignity", "lord_of": 1, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "papa_kartari", "planet": "lord_of_1" },
+          { "type": "papa_kartari", "planet": "lord_of_5" }
+        ]
+      }
+    },
+
+    {
+      "id": "raj_1_9",
+      "name": "Raj Yoga — Lagna & 9th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of Lagna (1st) and lord of 9th house are related (conjunct, mutual aspect, or exchange)",
+      "effects": "Fortune, dharmic life, fame, powerful and ethical leadership",
+      "conditions": {
+        "type": "lords_related", "houses": [1, 9]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 1, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 9, "values": ["debilitated"] },
+        { "any": [
+          { "type": "lord_in_house_type", "lord_of": 1, "house_type": "dusthana" },
+          { "type": "lord_in_house_type", "lord_of": 9, "house_type": "dusthana" }
+        ]}
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 9 },
+          { "type": "lord_in_house_type",  "lord_of": 9, "house_type": "trikona" }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 1, "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 9, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 9, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "raj_4_5",
+      "name": "Raj Yoga — 4th & 5th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of 4th and lord of 5th are related (conjunct, mutual aspect, or exchange)",
+      "effects": "Prosperity, happiness, landed property, good education and intelligent children",
+      "conditions": {
+        "type": "lords_related", "houses": [4, 5]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 4, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 5, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 4 },
+          { "type": "lord_exalted_or_own", "lord_of": 5 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 4, "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 5, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "any": [
+            { "type": "lord_in_house_type", "lord_of": 4, "house_type": "dusthana" },
+            { "type": "lord_in_house_type", "lord_of": 5, "house_type": "dusthana" }
+          ]}
+        ]
+      }
+    },
+
+    {
+      "id": "raj_4_9",
+      "name": "Raj Yoga — 4th & 9th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of 4th and lord of 9th are related (conjunct, mutual aspect, or exchange)",
+      "effects": "Fortunate, owns property and vehicles, maternal happiness, spiritual inclination",
+      "conditions": {
+        "type": "lords_related", "houses": [4, 9]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 4, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 9, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 9 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 4, "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 9, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 9, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "raj_7_5",
+      "name": "Raj Yoga — 7th & 5th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of 7th and lord of 5th are related (conjunct, mutual aspect, or exchange)",
+      "effects": "Successful partnerships, political influence, learned and powerful spouse",
+      "conditions": {
+        "type": "lords_related", "houses": [7, 5]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 7, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 5, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 5 },
+          { "type": "lord_exalted_or_own", "lord_of": 7 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 5, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "any": [
+            { "type": "lord_in_house_type", "lord_of": 7, "house_type": "dusthana" },
+            { "type": "lord_in_house_type", "lord_of": 5, "house_type": "dusthana" }
+          ]}
+        ]
+      }
+    },
+
+    {
+      "id": "raj_7_9",
+      "name": "Raj Yoga — 7th & 9th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of 7th and lord of 9th are related (conjunct, mutual aspect, or exchange)",
+      "effects": "Fortune through partnerships, foreign travel, powerful and dharmic spouse",
+      "conditions": {
+        "type": "lords_related", "houses": [7, 9]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 7, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 9, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 9 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 7, "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 9, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 9, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "raj_10_5",
+      "name": "Raj Yoga — 10th & 5th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of 10th and lord of 5th are related (conjunct, mutual aspect, or exchange)",
+      "effects": "High status career, creative or advisory role in government, famous works",
+      "conditions": {
+        "type": "lords_related", "houses": [10, 5]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 10, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 5,  "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 10 },
+          { "type": "lord_exalted_or_own", "lord_of": 5 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 10, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 10, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "raj_10_9",
+      "name": "Raj Yoga — 10th & 9th Lords",
+      "category": "raj",
+      "source": "BPHS Ch.37",
+      "description": "Lord of 10th and lord of 9th are related (conjunct, mutual aspect, or exchange). One of the most powerful Raj Yogas.",
+      "effects": "Very high professional achievement, ministerial or kingly status, great fortune in career",
+      "conditions": {
+        "type": "lords_related", "houses": [10, 9]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 10, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 9,  "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 9 },
+          { "type": "lord_exalted_or_own", "lord_of": 10 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 9,  "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 10, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "any": [
+            { "type": "lord_in_house_type", "lord_of": 9,  "house_type": "dusthana" },
+            { "type": "lord_in_house_type", "lord_of": 10, "house_type": "dusthana" }
+          ]}
+        ]
+      }
+    },
+
+    {
+      "id": "neecha_bhanga_raj",
+      "name": "Neecha Bhanga Raj Yoga",
+      "category": "raj",
+      "source": "BPHS Ch.27; Phaladeepika Ch.6",
+      "description": "A debilitated planet's weakness is cancelled, transforming it into a source of power. Cancellation requires one of: (1) dispositor of debilitated planet in kendra from Lagna/Moon, (2) lord of exaltation sign of debilitated planet in kendra, (3) debilitated planet aspected by its dispositor, (4) debilitated planet exalted or in own sign in D9.",
+      "effects": "Reversal of misfortune into great strength; the native rises from humble circumstances to prominence",
+      "conditions": {
+        "all": [
+          { "type": "has_debilitated_planet" },
+          { "any": [
+            { "type": "debilitated_dispositor_in_kendra" },
+            { "type": "debilitated_exaltation_lord_in_kendra" },
+            { "type": "debilitated_planet_aspected_by_dispositor" },
+            { "type": "debilitated_planet_navamsa_strong" }
+          ]}
+        ]
+      },
+      "cancellation": [
+        { "note": "No further cancellation — Neecha Bhanga by definition already transforms the debilitation" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "debilitated_planet_navamsa_strong" },
+          { "any": [
+            { "type": "debilitated_dispositor_in_kendra" },
+            { "type": "debilitated_exaltation_lord_in_kendra" }
+          ]}
+        ],
+        "strong": [
+          { "type": "debilitated_planet_aspected_by_dispositor" }
+        ],
+        "weak": [
+          { "note": "Only one cancellation condition met (navamsa alone is weakest)" }
+        ]
+      }
+    },
+
+    {
+      "id": "vipareeta_harsha",
+      "name": "Harsha Yoga (Vipareeta Raj)",
+      "category": "raj",
+      "source": "BPHS Ch.37 v.57-60; Phaladeepika Ch.6",
+      "description": "Lord of 6th house is in the 6th, 8th, or 12th house",
+      "effects": "Victory over enemies, good health, happiness from defeating opponents, courageous",
+      "conditions": {
+        "type": "lord_in_house", "lord_of": 6, "houses": [6, 8, 12]
+      },
+      "cancellation": [
+        { "type": "house_has_planet", "house": 6, "planet_type": "benefic",
+          "note": "Natural benefics in the 6th reduce the vipareeta effect" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_in_house", "lord_of": 6, "houses": [6] }
+        ],
+        "strong": [
+          { "type": "lord_in_house", "lord_of": 6, "houses": [12] }
+        ],
+        "weak": [
+          { "type": "lord_dignity", "lord_of": 6, "values": ["exalted"],
+            "note": "Exalted 6th lord in bad house partially reduces vipareeta effect" }
+        ]
+      }
+    },
+
+    {
+      "id": "vipareeta_sarala",
+      "name": "Sarala Yoga (Vipareeta Raj)",
+      "category": "raj",
+      "source": "BPHS Ch.37 v.57-60; Phaladeepika Ch.6",
+      "description": "Lord of 8th house is in the 6th, 8th, or 12th house",
+      "effects": "Long life, fearless, prosperity, wisdom in difficult situations, gains from hidden or inherited sources",
+      "conditions": {
+        "type": "lord_in_house", "lord_of": 8, "houses": [6, 8, 12]
+      },
+      "cancellation": [
+        { "type": "planets_conjunct", "planets": ["lord_of_8", "lord_of_1"],
+          "note": "8th lord conjunct lagna lord brings its malefic energy to the ascendant" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_in_house", "lord_of": 8, "houses": [8] }
+        ],
+        "strong": [
+          { "type": "lord_in_house", "lord_of": 8, "houses": [6] }
+        ],
+        "weak": [
+          { "type": "lord_dignity", "lord_of": 8, "values": ["exalted"] }
+        ]
+      }
+    },
+
+    {
+      "id": "vipareeta_vimala",
+      "name": "Vimala Yoga (Vipareeta Raj)",
+      "category": "raj",
+      "source": "BPHS Ch.37 v.57-60; Phaladeepika Ch.6",
+      "description": "Lord of 12th house is in the 6th, 8th, or 12th house",
+      "effects": "Savings despite expenditure, spiritual merit, freedom from enemies, virtuous",
+      "conditions": {
+        "type": "lord_in_house", "lord_of": 12, "houses": [6, 8, 12]
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_in_house", "lord_of": 12, "houses": [12] }
+        ],
+        "strong": [
+          { "type": "lord_in_house", "lord_of": 12, "houses": [6] }
+        ],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "kahala",
+      "name": "Kahala Yoga",
+      "category": "raj",
+      "source": "BPHS Ch.37; Phaladeepika Ch.6 v.44",
+      "description": "Lords of 4th and 9th are related, AND the Lagna lord is strong (in own/exalted/moolatrikona or in kendra/trikona)",
+      "effects": "Bold, obstinate, commands armies or large organizations, prosperous",
+      "conditions": {
+        "all": [
+          { "type": "lords_related", "houses": [4, 9] },
+          { "any": [
+            { "type": "lord_dignity",      "lord_of": 1, "values": ["exalted","own","moolatrikona"] },
+            { "type": "lord_in_house_type","lord_of": 1, "house_type": "kendra" },
+            { "type": "lord_in_house_type","lord_of": 1, "house_type": "trikona" }
+          ]}
+        ]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 1, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 4, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 9, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 1 },
+          { "type": "lord_exalted_or_own", "lord_of": 9 }
+        ],
+        "strong": [
+          { "type": "lord_in_house_type", "lord_of": 1, "house_type": "kendra" }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 4, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "dhana_1_2",
+      "name": "Dhana Yoga — Lagna & 2nd Lords",
+      "category": "dhana",
+      "source": "BPHS Ch.38",
+      "description": "Lord of Lagna (1st) and lord of 2nd (house of accumulated wealth) are related",
+      "effects": "Accumulation of wealth, good family life, financial security",
+      "conditions": {
+        "type": "lords_related", "houses": [1, 2]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 2, "values": ["debilitated"] },
+        { "type": "lord_in_house_type", "lord_of": 2, "house_type": "dusthana" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 2 },
+          { "type": "lord_in_house",       "lord_of": 2, "houses": [2, 11] }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 1, "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 2, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 1, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "dhana_2_11",
+      "name": "Dhana Yoga — 2nd & 11th Lords",
+      "category": "dhana",
+      "source": "BPHS Ch.38",
+      "description": "Lord of 2nd (accumulated wealth) and lord of 11th (gains, income) are related",
+      "effects": "Great wealth, steady income streams, financial gains from multiple sources",
+      "conditions": {
+        "type": "lords_related", "houses": [2, 11]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 2,  "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 11, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 11 },
+          { "type": "lord_in_house",       "lord_of": 11, "houses": [11] }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 2,  "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 11, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 11, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "dhana_1_11",
+      "name": "Dhana Yoga — Lagna & 11th Lords",
+      "category": "dhana",
+      "source": "BPHS Ch.38",
+      "description": "Lord of Lagna and lord of 11th (gains) are related",
+      "effects": "Personal efforts lead to large financial gains, entrepreneurial success",
+      "conditions": {
+        "type": "lords_related", "houses": [1, 11]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 11, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 11 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 1,  "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 11, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 11, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "dhana_5_9",
+      "name": "Dhana Yoga — 5th & 9th Lords (Lakshmi Sambandha)",
+      "category": "dhana",
+      "source": "BPHS Ch.38; Phaladeepika",
+      "description": "Lord of 5th and lord of 9th are related — both are purvapunya and fortune houses",
+      "effects": "Great wealth through past merit, fortune, speculation gains, prosperous children",
+      "conditions": {
+        "type": "lords_related", "houses": [5, 9]
+      },
+      "cancellation": [
+        { "type": "lord_dignity", "lord_of": 5, "values": ["debilitated"] },
+        { "type": "lord_dignity", "lord_of": 9, "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_exalted_or_own", "lord_of": 5 },
+          { "type": "lord_exalted_or_own", "lord_of": 9 }
+        ],
+        "strong": [
+          { "type": "lord_dignity", "lord_of": 5, "values": ["exalted","own","moolatrikona"] },
+          { "type": "lord_dignity", "lord_of": 9, "values": ["exalted","own","moolatrikona"] }
+        ],
+        "weak": [
+          { "type": "lord_in_house_type", "lord_of": 5, "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "dhana_jupiter_2_11",
+      "name": "Dhana Yoga — Jupiter in 2nd or 11th",
+      "category": "dhana",
+      "source": "BPHS Ch.38; Sarvartha Chintamani",
+      "description": "Jupiter occupies the 2nd or 11th house from Lagna",
+      "effects": "Financial prosperity, wisdom in wealth management, gains from teaching or counsel",
+      "conditions": {
+        "type": "planet_in_house", "planet": "JUPITER", "houses": [2, 11]
+      },
+      "cancellation": [
+        { "type": "planet_dignity",   "planet": "JUPITER", "values": ["debilitated"] },
+        { "type": "planet_combust",   "planet": "JUPITER" },
+        { "type": "planets_conjunct", "planets": ["JUPITER","RAHU"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted","own","moolatrikona"] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "JUPITER", "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "JUPITER" }
+        ]
+      }
+    },
+
+    {
+      "id": "gaja_kesari",
+      "name": "Gaja Kesari Yoga",
+      "category": "chandra",
+      "source": "BPHS Ch.37; Phaladeepika Ch.6 v.3",
+      "description": "Jupiter in a kendra house (1st, 4th, 7th, or 10th) counted from the Moon's sign",
+      "effects": "Fame, intellect, eloquence, generosity, wealth, respected like an elephant-lion",
+      "conditions": {
+        "type": "planet_in_kendra_from_planet", "planet": "JUPITER", "from_planet": "MOON"
+      },
+      "cancellation": [
+        { "type": "planet_dignity",   "planet": "JUPITER", "values": ["debilitated"] },
+        { "type": "planet_combust",   "planet": "JUPITER" },
+        { "type": "planets_conjunct", "planets": ["JUPITER","RAHU"] },
+        { "type": "planets_conjunct", "planets": ["JUPITER","KETU"] },
+        { "type": "planet_dignity",   "planet": "MOON",    "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted"] },
+          { "type": "planet_dignity", "planet": "MOON",    "values": ["exalted","own"] }
+        ],
+        "strong": [
+          { "type": "planet_dignity",         "planet": "JUPITER", "values": ["own","moolatrikona"] },
+          { "type": "planet_navamsa_dignity", "planet": "JUPITER", "values": ["exalted","own"] },
+          { "type": "planet_in_house",        "planet": "JUPITER", "houses": [1] }
+        ],
+        "weak": [
+          { "type": "planet_dignity", "planet": "MOON",    "values": ["enemy","debilitated"] },
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["enemy"] }
+        ]
+      }
+    },
+
+    {
+      "id": "sunapha",
+      "name": "Sunapha Yoga",
+      "category": "chandra",
+      "source": "BPHS Ch.37; Phaladeepika Ch.5",
+      "description": "Any planet except Sun occupies the 2nd house from Moon's sign",
+      "effects": "Wealthy, self-made, king-like status, good reputation",
+      "conditions": {
+        "all": [
+          { "type": "planet_in_nth_from_planet", "n": 2, "from_planet": "MOON",
+            "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"] }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_dignity", "planet": "MOON", "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "note": "Natural benefic (Jupiter, Venus, Mercury) in 2nd from Moon" }
+        ],
+        "strong": [
+          { "type": "planet_dignity", "planet": "MOON", "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "note": "Natural malefic (Mars, Saturn) in 2nd from Moon" }
+        ]
+      }
+    },
+
+    {
+      "id": "anapha",
+      "name": "Anapha Yoga",
+      "category": "chandra",
+      "source": "BPHS Ch.37; Phaladeepika Ch.5",
+      "description": "Any planet except Sun occupies the 12th house from Moon's sign",
+      "effects": "Good health, virtuous, fond of pleasures, respected, renunciation in later life",
+      "conditions": {
+        "all": [
+          { "type": "planet_in_nth_from_planet", "n": 12, "from_planet": "MOON",
+            "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"] }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_dignity", "planet": "MOON", "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "note": "Natural benefic (Jupiter, Venus, Mercury) in 12th from Moon" }
+        ],
+        "strong": [
+          { "type": "planet_dignity", "planet": "MOON", "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "note": "Saturn in 12th from Moon" }
+        ]
+      }
+    },
+
+    {
+      "id": "durudhura",
+      "name": "Durudhura Yoga",
+      "category": "chandra",
+      "source": "BPHS Ch.37; Phaladeepika Ch.5",
+      "description": "Planets (except Sun) in both the 2nd and 12th from Moon",
+      "effects": "Abundant wealth, generous, fame, charitable, many comforts",
+      "conditions": {
+        "all": [
+          { "type": "planet_in_nth_from_planet", "n": 2,  "from_planet": "MOON",
+            "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"] },
+          { "type": "planet_in_nth_from_planet", "n": 12, "from_planet": "MOON",
+            "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"] }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_dignity", "planet": "MOON", "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "note": "Natural benefics on both sides of Moon" }
+        ],
+        "strong": [
+          { "type": "planet_dignity", "planet": "MOON", "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "note": "Natural malefics on both sides — effect is mixed" }
+        ]
+      }
+    },
+
+    {
+      "id": "kemadruma",
+      "name": "Kemadruma Yoga",
+      "category": "chandra",
+      "source": "BPHS Ch.37; Phaladeepika Ch.5",
+      "description": "No planet (except Sun) in 2nd or 12th from Moon, AND Moon is not in a kendra from Lagna",
+      "effects": "Hardship, poverty, lack of support, loneliness — inauspicious yoga",
+      "auspicious": false,
+      "conditions": {
+        "all": [
+          { "type": "house_empty", "reference": "moon", "houses_from_ref": [2, 12],
+            "exclude_planets": ["SUN"] },
+          { "not": { "type": "planet_in_house_type", "planet": "MOON", "house_type": "kendra" } }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_in_house_type",   "planet": "MOON", "house_type": "kendra" },
+        { "type": "planet_dignity",         "planet": "MOON", "values": ["exalted","own"] },
+        { "type": "planet_aspects_planet",  "aspecting": "JUPITER", "aspected": "MOON" },
+        { "type": "planet_aspects_planet",  "aspecting": "VENUS",   "aspected": "MOON" }
+      ],
+      "strength": {
+        "very_strong": [],
+        "strong": [],
+        "weak": [
+          { "note": "Moon waning (krishna paksha) worsens the effect" },
+          { "type": "planet_dignity", "planet": "MOON", "values": ["debilitated","enemy"] }
+        ]
+      }
+    },
+
+    {
+      "id": "vesi",
+      "name": "Vesi Yoga",
+      "category": "surya",
+      "source": "BPHS Ch.37; Phaladeepika Ch.4",
+      "description": "Any planet except Moon occupies the 2nd house from Sun's sign",
+      "effects": "Truthful, wealthy, liberal, lazy physically but sharp mentally",
+      "conditions": {
+        "type": "planet_in_nth_from_planet", "n": 2, "from_planet": "SUN",
+        "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"]
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [
+          { "note": "Natural benefic in 2nd from Sun" }
+        ],
+        "strong": [],
+        "weak": [
+          { "note": "Natural malefic in 2nd from Sun — effect is less pleasant" }
+        ]
+      }
+    },
+
+    {
+      "id": "vosi",
+      "name": "Vosi Yoga",
+      "category": "surya",
+      "source": "BPHS Ch.37; Phaladeepika Ch.4",
+      "description": "Any planet except Moon occupies the 12th house from Sun's sign",
+      "effects": "Learned, virtuous, moderate wealth, skilled, balanced nature",
+      "conditions": {
+        "type": "planet_in_nth_from_planet", "n": 12, "from_planet": "SUN",
+        "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"]
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [
+          { "note": "Natural benefic in 12th from Sun" }
+        ],
+        "strong": [],
+        "weak": [
+          { "note": "Saturn in 12th from Sun" }
+        ]
+      }
+    },
+
+    {
+      "id": "ubhayachari",
+      "name": "Ubhayachari Yoga",
+      "category": "surya",
+      "source": "BPHS Ch.37; Phaladeepika Ch.4",
+      "description": "Planets (except Moon) in both 2nd and 12th from Sun's sign",
+      "effects": "Prosperous, balanced, commanding personality, eloquent, high social status",
+      "conditions": {
+        "all": [
+          { "type": "planet_in_nth_from_planet", "n": 2,  "from_planet": "SUN",
+            "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"] },
+          { "type": "planet_in_nth_from_planet", "n": 12, "from_planet": "SUN",
+            "planets": ["MARS","MERCURY","JUPITER","VENUS","SATURN"] }
+        ]
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [
+          { "note": "Natural benefics on both sides of Sun" }
+        ],
+        "strong": [],
+        "weak": [
+          { "note": "Natural malefics on both sides — effect mixed" }
+        ]
+      }
+    },
+
+    {
+      "id": "budha_aditya",
+      "name": "Budha-Aditya Yoga",
+      "category": "special",
+      "source": "Phaladeepika; Jataka Parijata",
+      "description": "Sun and Mercury are conjunct (in the same sign). Mercury must not be combust.",
+      "effects": "Intelligence, administrative skill, leadership, recognition for intellect and analysis",
+      "conditions": {
+        "all": [
+          { "type": "planets_conjunct",  "planets": ["SUN","MERCURY"] },
+          { "not": { "type": "planet_combust", "planet": "MERCURY" } }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_combust",         "planet": "MERCURY" },
+        { "type": "planet_dignity",         "planet": "MERCURY", "values": ["debilitated"] },
+        { "type": "planet_aspects_planet",  "aspecting": "SATURN", "aspected": "MERCURY" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity",      "planet": "MERCURY", "values": ["exalted","own"] },
+          { "type": "planet_in_house_type","planet": "SUN",     "house_type": "kendra" }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "MERCURY", "values": ["exalted","own"] },
+          { "type": "planet_dignity",         "planet": "SUN",     "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "type": "planet_in_house_type", "planet": "SUN", "house_type": "dusthana" }
+        ]
+      }
+    },
+
+    {
+      "id": "saraswati",
+      "name": "Saraswati Yoga",
+      "category": "special",
+      "source": "Sarvartha Chintamani; Phaladeepika",
+      "description": "Jupiter, Venus, and Mercury all occupy kendra (1,4,7,10), trikona (5,9), or the 2nd house. Jupiter must be strong.",
+      "effects": "Exceptional intellect, mastery of arts/sciences, respected scholar or creative genius",
+      "conditions": {
+        "all": [
+          { "any": [
+            { "type": "planet_in_house_type", "planet": "JUPITER", "house_type": "kendra" },
+            { "type": "planet_in_house_type", "planet": "JUPITER", "house_type": "trikona" },
+            { "type": "planet_in_house",      "planet": "JUPITER", "houses": [2] }
+          ]},
+          { "any": [
+            { "type": "planet_in_house_type", "planet": "VENUS",   "house_type": "kendra" },
+            { "type": "planet_in_house_type", "planet": "VENUS",   "house_type": "trikona" },
+            { "type": "planet_in_house",      "planet": "VENUS",   "houses": [2] }
+          ]},
+          { "any": [
+            { "type": "planet_in_house_type", "planet": "MERCURY", "house_type": "kendra" },
+            { "type": "planet_in_house_type", "planet": "MERCURY", "house_type": "trikona" },
+            { "type": "planet_in_house",      "planet": "MERCURY", "houses": [2] }
+          ]}
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_combust",   "planet": "MERCURY" },
+        { "type": "planet_combust",   "planet": "VENUS" },
+        { "type": "planet_dignity",   "planet": "JUPITER", "values": ["debilitated"] },
+        { "type": "planets_conjunct", "planets": ["JUPITER","RAHU"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted","own"] },
+          { "type": "planet_dignity", "planet": "VENUS",   "values": ["exalted","own"] },
+          { "type": "planet_dignity", "planet": "MERCURY", "values": ["exalted","own"] }
+        ],
+        "strong": [
+          { "type": "planet_in_house", "planet": "JUPITER", "houses": [1] }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "MERCURY" }
+        ]
+      }
+    },
+
+    {
+      "id": "lakshmi",
+      "name": "Lakshmi Yoga",
+      "category": "special",
+      "source": "BPHS Ch.37 v.72-74; Phaladeepika",
+      "description": "Lord of 9th is in own sign or exaltation, AND Venus is in a kendra or trikona house",
+      "effects": "Great wealth, prosperity, beauty, famous, virtuous, royal comforts",
+      "conditions": {
+        "all": [
+          { "type": "lord_dignity",       "lord_of": 9, "values": ["own","moolatrikona","exalted"] },
+          { "any": [
+            { "type": "planet_in_house_type", "planet": "VENUS", "house_type": "kendra" },
+            { "type": "planet_in_house_type", "planet": "VENUS", "house_type": "trikona" }
+          ]}
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_combust", "planet": "VENUS" },
+        { "type": "lord_in_house_type", "lord_of": 9, "house_type": "dusthana" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_dignity",  "lord_of": 9, "values": ["exalted"] },
+          { "type": "planet_dignity","planet": "VENUS", "values": ["exalted","own"] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "VENUS",   "values": ["exalted","own"] },
+          { "type": "lord_in_house_type",     "lord_of": 9, "house_type": "kendra" }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "VENUS" }
+        ]
+      }
+    },
+
+    {
+      "id": "amala",
+      "name": "Amala Yoga",
+      "category": "special",
+      "source": "Phaladeepika Ch.6 v.9",
+      "description": "The 10th house from Lagna AND the 10th house from Moon both contain only natural benefics (no malefic)",
+      "effects": "Spotless reputation, lasting fame, charitable, beloved by many",
+      "conditions": {
+        "all": [
+          { "type": "house_has_planet", "house": 10, "planet_type": "benefic" },
+          { "not": { "type": "house_has_planet", "house": 10, "planet_type": "malefic" } },
+          { "type": "house_has_planet", "house_from_moon": 10, "planet_type": "benefic" },
+          { "not": { "type": "house_has_planet", "house_from_moon": 10, "planet_type": "malefic" } }
+        ]
+      },
+      "cancellation": [
+        { "type": "house_has_planet", "house": 10, "planet_type": "malefic" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted"],
+            "note": "Jupiter (strongest natural benefic) exalted in 10th" }
+        ],
+        "strong": [
+          { "note": "Jupiter or Venus in 10th from Lagna" }
+        ],
+        "weak": [
+          { "note": "Only Mercury (weakest benefic) in 10th" }
+        ]
+      }
+    },
+
+    {
+      "id": "parvata",
+      "name": "Parvata Yoga",
+      "category": "special",
+      "source": "Phaladeepika Ch.6 v.14; Sarvartha Chintamani",
+      "description": "Natural benefics occupy all kendra houses (1,4,7,10), AND the 6th and 8th houses are either empty or contain only natural benefics",
+      "effects": "Prosperous, famous, generous, eloquent, long-lived, head of institution",
+      "conditions": {
+        "all": [
+          { "type": "house_has_planet", "house": 1,  "planet_type": "benefic" },
+          { "type": "house_has_planet", "house": 4,  "planet_type": "benefic" },
+          { "type": "house_has_planet", "house": 7,  "planet_type": "benefic" },
+          { "type": "house_has_planet", "house": 10, "planet_type": "benefic" },
+          { "not": { "type": "house_has_planet", "house": 6,  "planet_type": "malefic" } },
+          { "not": { "type": "house_has_planet", "house": 8,  "planet_type": "malefic" } }
+        ]
+      },
+      "cancellation": [
+        { "type": "house_has_planet", "house": 6, "planet_type": "malefic" },
+        { "type": "house_has_planet", "house": 8, "planet_type": "malefic" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "note": "Jupiter and Venus in kendras" }
+        ],
+        "strong": [],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "chandramangala",
+      "name": "Chandra-Mangala Yoga",
+      "category": "special",
+      "source": "Phaladeepika Ch.6; Jataka Parijata",
+      "description": "Moon and Mars are conjunct (in the same sign)",
+      "effects": "Financial gains through unconventional means, bold personality, business acumen, sometimes ruthless",
+      "conditions": {
+        "type": "planets_conjunct", "planets": ["MOON","MARS"]
+      },
+      "cancellation": [
+        { "type": "planet_aspects_planet", "aspecting": "JUPITER", "aspected": "MOON",
+          "note": "Jupiter's aspect neutralises the more aggressive aspects" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "MOON", "values": ["exalted","own"] }
+        ],
+        "strong": [
+          { "type": "planet_dignity", "planet": "MARS", "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "type": "planet_dignity", "planet": "MOON", "values": ["debilitated"] }
+        ]
+      }
+    },
+
+    {
+      "id": "gauri",
+      "name": "Gauri Yoga",
+      "category": "special",
+      "source": "Sarvartha Chintamani; Jataka Parijata",
+      "description": "Moon is in own sign (Cancer) or exaltation (Taurus) in a kendra or trikona house",
+      "effects": "Beautiful, virtuous, devoted, fortunate, blessed with happiness and longevity",
+      "conditions": {
+        "all": [
+          { "type": "planet_dignity",       "planet": "MOON", "values": ["own","exalted"] },
+          { "any": [
+            { "type": "planet_in_house_type", "planet": "MOON", "house_type": "kendra" },
+            { "type": "planet_in_house_type", "planet": "MOON", "house_type": "trikona" }
+          ]}
+        ]
+      },
+      "cancellation": [
+        { "type": "papa_kartari",          "planet": "MOON" },
+        { "type": "planets_conjunct",      "planets": ["MOON","SATURN"] },
+        { "type": "planets_conjunct",      "planets": ["MOON","MARS"] },
+        { "type": "planet_navamsa_dignity","planet": "MOON", "values": ["debilitated"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "MOON", "values": ["exalted"] },
+          { "type": "planet_in_house","planet": "MOON", "houses": [1] }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "MOON", "values": ["exalted","own"] },
+          { "type": "shubha_kartari",         "planet": "MOON" }
+        ],
+        "weak": [
+          { "type": "planet_aspects_planet", "aspecting": "SATURN", "aspected": "MOON" }
+        ]
+      }
+    },
+
+    {
+      "id": "kalanidhi",
+      "name": "Kalanidhi Yoga",
+      "category": "special",
+      "source": "Phaladeepika Ch.6 v.18; Sarvartha Chintamani",
+      "description": "Jupiter in 2nd or 5th house, conjunct or aspected by Mercury or Venus",
+      "effects": "Mastery of fine arts, music, dance; learned, eloquent, revered, prosperous",
+      "conditions": {
+        "all": [
+          { "type": "planet_in_house", "planet": "JUPITER", "houses": [2, 5] },
+          { "any": [
+            { "type": "planets_conjunct",      "planets": ["JUPITER","MERCURY"] },
+            { "type": "planets_conjunct",      "planets": ["JUPITER","VENUS"] },
+            { "type": "planet_aspects_planet", "aspecting": "MERCURY", "aspected": "JUPITER" },
+            { "type": "planet_aspects_planet", "aspecting": "VENUS",   "aspected": "JUPITER" }
+          ]}
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_combust",   "planet": "MERCURY" },
+        { "type": "planet_combust",   "planet": "VENUS" },
+        { "type": "planets_conjunct", "planets": ["JUPITER","RAHU"] }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted","own"] },
+          { "type": "planets_conjunct", "planets": ["JUPITER","MERCURY","VENUS"],
+            "note": "All three together" }
+        ],
+        "strong": [
+          { "type": "planet_navamsa_dignity", "planet": "JUPITER", "values": ["exalted","own"] }
+        ],
+        "weak": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["enemy"] }
+        ]
+      }
+    },
+
+    {
+      "id": "rajju",
+      "name": "Rajju Yoga",
+      "category": "nabhasa",
+      "source": "BPHS Ch.35; Phaladeepika Ch.3",
+      "description": "All 7 planets (excluding Rahu/Ketu) occupy only movable signs (Aries, Cancer, Libra, Capricorn)",
+      "effects": "Fond of travel, restless, leadership qualities, unable to settle, earns abroad",
+      "conditions": {
+        "type": "all_planets_in_sign_type", "sign_type": "movable"
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [],
+        "strong": [],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "musala",
+      "name": "Musala Yoga",
+      "category": "nabhasa",
+      "source": "BPHS Ch.35; Phaladeepika Ch.3",
+      "description": "All 7 planets occupy only fixed signs (Taurus, Leo, Scorpio, Aquarius)",
+      "effects": "Stable, stubborn, wealthy, respected, well-known, attached to home and tradition",
+      "conditions": {
+        "type": "all_planets_in_sign_type", "sign_type": "fixed"
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [],
+        "strong": [],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "nala",
+      "name": "Nala Yoga",
+      "category": "nabhasa",
+      "source": "BPHS Ch.35; Phaladeepika Ch.3",
+      "description": "All 7 planets occupy only dual signs (Gemini, Virgo, Sagittarius, Pisces)",
+      "effects": "Versatile, adaptable, skilled in multiple arts, mediating personality, unstable",
+      "conditions": {
+        "type": "all_planets_in_sign_type", "sign_type": "dual"
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [],
+        "strong": [],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "mala",
+      "name": "Mala Yoga",
+      "category": "nabhasa",
+      "source": "BPHS Ch.35; Phaladeepika Ch.3",
+      "description": "All 7 planets occupy the kendra houses (1st, 4th, 7th, 10th) only",
+      "effects": "Extremely fortunate, wealthy, king-like, powerful, happiness in all areas",
+      "conditions": {
+        "type": "all_planets_in_house_type", "house_type": "kendra"
+      },
+      "cancellation": [],
+      "strength": {
+        "very_strong": [],
+        "strong": [],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "sarpa",
+      "name": "Sarpa Yoga",
+      "category": "nabhasa",
+      "source": "BPHS Ch.35; Phaladeepika Ch.3",
+      "description": "All 7 planets occupy only dusthana houses (6th, 8th, 12th)",
+      "effects": "Poverty, suffering, mean-spirited, dependent on others — inauspicious yoga",
+      "auspicious": false,
+      "conditions": {
+        "type": "all_planets_in_house_type", "house_type": "dusthana"
+      },
+      "cancellation": [
+        { "note": "Natural benefics in dusthana reduce but don't eliminate the effect" }
+      ],
+      "strength": {
+        "very_strong": [],
+        "strong": [],
+        "weak": []
+      }
+    },
+
+    {
+      "id": "kuja_dosha",
+      "name": "Kuja Dosha (Mangal Dosha)",
+      "category": "arishta",
+      "source": "BPHS Ch.73; Phaladeepika",
+      "description": "Mars in 1st, 2nd, 4th, 7th, 8th, or 12th house from Lagna (or Moon or Venus). Most serious when from Lagna.",
+      "effects": "Delays or difficulties in marriage, marital discord, harm to spouse — inauspicious for marriage",
+      "auspicious": false,
+      "conditions": {
+        "type": "planet_in_house", "planet": "MARS", "houses": [1, 2, 4, 7, 8, 12]
+      },
+      "cancellation": [
+        { "type": "planet_in_house",  "planet": "MARS", "houses": [1],
+          "extra": "Mars in Aries or Scorpio (own sign) in 1st cancels" },
+        { "type": "planet_dignity",   "planet": "MARS", "values": ["exalted"],
+          "note": "Mars exalted in Capricorn reduces dosha significantly" },
+        { "type": "planet_aspects_planet", "aspecting": "JUPITER", "aspected": "MARS",
+          "note": "Jupiter's full aspect on Mars cancels the dosha" },
+        { "type": "planets_conjunct", "planets": ["MARS","JUPITER"],
+          "note": "Mars conjunct Jupiter cancels the dosha" },
+        { "note": "If both partners have Kuja Dosha, it cancels out" },
+        { "type": "planet_in_house",  "planet": "MARS", "houses": [12],
+          "extra": "Mars in 12th in Pisces or Sagittarius — reduced effect" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planet_in_house", "planet": "MARS", "houses": [7],
+            "note": "Mars in 7th house — most damaging for marriage" },
+          { "type": "planet_in_house", "planet": "MARS", "houses": [8],
+            "note": "Mars in 8th house — very malefic" }
+        ],
+        "strong": [
+          { "type": "planet_in_house", "planet": "MARS", "houses": [1, 4, 12] }
+        ],
+        "weak": [
+          { "type": "planet_dignity", "planet": "MARS", "values": ["own","moolatrikona","exalted"] }
+        ]
+      }
+    },
+
+    {
+      "id": "guru_chandal",
+      "name": "Guru Chandal Yoga",
+      "category": "arishta",
+      "source": "Phaladeepika; Sarvartha Chintamani",
+      "description": "Jupiter is conjunct Rahu or Ketu in the same sign",
+      "effects": "Confusion in values and wisdom, unorthodox teacher, breaks traditions, eccentric guru — can also bring unconventional brilliance",
+      "auspicious": false,
+      "conditions": {
+        "any": [
+          { "type": "planets_conjunct", "planets": ["JUPITER","RAHU"] },
+          { "type": "planets_conjunct", "planets": ["JUPITER","KETU"] }
+        ]
+      },
+      "cancellation": [
+        { "type": "planet_dignity",       "planet": "JUPITER", "values": ["exalted","own"],
+          "note": "Very strong Jupiter reduces the negative impact" },
+        { "type": "planet_in_house_type", "planet": "JUPITER", "house_type": "trikona",
+          "note": "Jupiter in 5th or 9th mitigates the Rahu/Ketu influence" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "planets_conjunct", "planets": ["JUPITER","RAHU"],
+            "note": "Rahu amplifies Jupiter's significations in distorted ways" }
+        ],
+        "strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["debilitated","enemy"] }
+        ],
+        "weak": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted","own"] }
+        ]
+      }
+    },
+
+    {
+      "id": "kala_sarpa",
+      "name": "Kala Sarpa Yoga",
+      "category": "arishta",
+      "source": "Post-classical; not in BPHS; popularised in modern Jyotish",
+      "description": "All 7 planets (Sun through Saturn) are hemmed between Rahu and Ketu on one side of the Rahu-Ketu axis",
+      "effects": "Karmic struggles, obstacles despite talent, sudden rises and falls, intense destiny",
+      "auspicious": false,
+      "conditions": {
+        "type": "kala_sarpa"
+      },
+      "cancellation": [
+        { "note": "Any planet outside the Rahu-Ketu axis breaks the yoga" },
+        { "type": "planet_in_house_type", "planet": "JUPITER", "house_type": "kendra",
+          "note": "Strong Jupiter in kendra significantly reduces the effect" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "note": "Rahu and Ketu in kendra or trikona houses" }
+        ],
+        "strong": [
+          { "note": "Majority of planets in dusthana houses within the hemming" }
+        ],
+        "weak": [
+          { "note": "Anuloma (Rahu before planets in zodiacal direction) is less harsh than Viloma" }
+        ]
+      }
+    },
+
+    {
+      "id": "shakat",
+      "name": "Shakat Yoga",
+      "category": "arishta",
+      "source": "Phaladeepika Ch.6 v.6; BPHS",
+      "description": "Jupiter is in the 6th, 8th, or 12th house from Moon",
+      "effects": "Fluctuating fortune, sudden reversals, wheel-of-fortune life — inauspicious for stability",
+      "auspicious": false,
+      "conditions": {
+        "type": "planet_in_nth_from_planet",
+        "planet": "JUPITER",
+        "from_planet": "MOON",
+        "n_values": [6, 8, 12]
+      },
+      "cancellation": [
+        { "type": "planet_in_house_type", "planet": "JUPITER", "house_type": "kendra",
+          "note": "If Jupiter is in a kendra from Lagna despite being 6/8/12 from Moon, it reduces the effect" },
+        { "type": "planet_dignity",       "planet": "JUPITER", "values": ["exalted","own"] }
+      ],
+      "strength": {
+        "very_strong": [],
+        "strong": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["debilitated"] }
+        ],
+        "weak": [
+          { "type": "planet_dignity", "planet": "JUPITER", "values": ["exalted","own"] }
+        ]
+      }
+    },
+
+    {
+      "id": "daridra",
+      "name": "Daridra Yoga",
+      "category": "arishta",
+      "source": "BPHS Ch.38; Phaladeepika",
+      "description": "Lord of 11th house is in a dusthana (6th, 8th, or 12th house), especially when also afflicted",
+      "effects": "Financial difficulties, income losses, unfulfilled desires — inauspicious for wealth",
+      "auspicious": false,
+      "conditions": {
+        "type": "lord_in_house_type", "lord_of": 11, "house_type": "dusthana"
+      },
+      "cancellation": [
+        { "type": "lord_exalted_or_own",     "lord_of": 11 },
+        { "type": "planet_aspects_planet",   "aspecting": "JUPITER", "aspected": "lord_of_11" }
+      ],
+      "strength": {
+        "very_strong": [
+          { "type": "lord_dignity", "lord_of": 11, "values": ["debilitated"] }
+        ],
+        "strong": [
+          { "type": "lord_in_house", "lord_of": 11, "houses": [8],
+            "note": "8th house is most harmful for income lord" }
+        ],
+        "weak": [
+          { "type": "lord_dignity", "lord_of": 11, "values": ["friendly","neutral"] }
+        ]
+      }
+    }
+
+  ]
+}
