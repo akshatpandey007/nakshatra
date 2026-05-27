@@ -34,6 +34,7 @@ from nakshatra.analysis.dasha import VimshottariCalculator, DashaTimeline
 from nakshatra.analysis.dasha.models import DashaPeriod
 from nakshatra.analysis.drishti import DrishtiCalculator
 from nakshatra.analysis.karaka import CharaKaraka, calculate_chara_karakas
+from nakshatra.analysis.sadesati import calculate_sade_sati, SadeSatiResult
 sys.path.insert(0, os.path.dirname(__file__))
 from drishti_display import print_aspect_matrix
 
@@ -588,7 +589,86 @@ def _menu_dasha(h: Horoscope, timeline: DashaTimeline) -> None:
             print("  Invalid choice, try again.")
 
 
-def _main_menu(h: Horoscope, timeline: DashaTimeline, aspect_matrix: object) -> None:
+_SIGN_NAMES = [
+    "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+    "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces",
+]
+
+
+def _print_sade_sati(result: SadeSatiResult) -> None:
+    from datetime import date as _date
+    today = _date.today()
+
+    moon_name = _SIGN_NAMES[result.moon_sign_index]
+
+    print()
+    print(_SEP)
+    print(f"  {'SADE SATI & DHAIYA — Moon in ' + moon_name:^76}")
+    print(_SEP)
+    print("  Sade Sati = Saturn transiting 12th/1st/2nd from natal Moon (~7.5 yrs)")
+    print("  Dhaiya    = Saturn transiting 4th or 8th from natal Moon (~2.5 yrs each)")
+    print()
+
+    # ── Sade Sati periods ──
+    print(f"  {'SADE SATI PERIODS':}")
+    print("  " + "─" * 78)
+    print(f"  {'Phase':<34} {'Start':<14} {'End':<14}  {'Yrs':>4}  Status")
+    print("  " + "─" * 78)
+
+    for p in result.sade_sati_periods:
+        active = "◀ ACTIVE NOW" if p.start <= today < p.end else ""
+        past   = "past" if p.end <= today else ""
+        status = active or past
+        print(
+            f"  {p.phase.value:<34} {_fmt_date(p.start):<14}"
+            f" {_fmt_date(p.end):<14}  {p.duration_years:>4}  {status}"
+        )
+
+    print()
+
+    # ── Dhaiya periods ──
+    print(f"  {'DHAIYA (SMALL PANOTI) PERIODS':}")
+    print("  " + "─" * 78)
+    print(f"  {'Type':<34} {'Start':<14} {'End':<14}  {'Yrs':>4}  Status")
+    print("  " + "─" * 78)
+
+    for p in result.dhaiya_periods:
+        active = "◀ ACTIVE NOW" if p.start <= today < p.end else ""
+        past   = "past" if p.end <= today else ""
+        status = active or past
+        print(
+            f"  {p.kind.value:<34} {_fmt_date(p.start):<14}"
+            f" {_fmt_date(p.end):<14}  {p.duration_years:>4}  {status}"
+        )
+
+    print()
+    print("  " + "─" * 78)
+    if result.is_in_sade_sati:
+        cs = result.current_sade_sati
+        print(f"  *** Currently in SADE SATI — {cs.phase.value.strip()} ***")
+        print(f"      Ends: {_fmt_date(cs.end)}")
+    elif result.is_in_dhaiya:
+        cd = result.current_dhaiya
+        print(f"  *** Currently in DHAIYA — {cd.kind.value} ***")
+        print(f"      Ends: {_fmt_date(cd.end)}")
+    else:
+        # Find next
+        future_ss = [p for p in result.sade_sati_periods if p.start > today]
+        future_dh = [p for p in result.dhaiya_periods   if p.start > today]
+        if future_ss:
+            print(f"  Next Sade Sati : {future_ss[0].phase.value.strip()}")
+            print(f"                   {_fmt_date(future_ss[0].start)} → {_fmt_date(future_ss[0].end)}")
+        if future_dh:
+            print(f"  Next Dhaiya    : {future_dh[0].kind.value}")
+            print(f"                   {_fmt_date(future_dh[0].start)} → {_fmt_date(future_dh[0].end)}")
+
+
+def _main_menu(
+    h: Horoscope,
+    timeline: DashaTimeline,
+    aspect_matrix: object,
+    sade_sati: SadeSatiResult,
+) -> None:
     while True:
         print()
         print(_SEP)
@@ -598,6 +678,7 @@ def _main_menu(h: Horoscope, timeline: DashaTimeline, aspect_matrix: object) -> 
         print("   2. Divisional Charts")
         print("   3. Vimshottari Dasha")
         print("   4. Graha Drishti (Planetary Aspects)")
+        print("   5. Sade Sati & Dhaiya")
         print("   0. Quit")
 
         choice = input("\n  Enter number: ").strip()
@@ -614,6 +695,9 @@ def _main_menu(h: Horoscope, timeline: DashaTimeline, aspect_matrix: object) -> 
             _menu_dasha(h, timeline)
         elif choice == "4":
             print_aspect_matrix(aspect_matrix)
+            input("\n  Press Enter to continue...")
+        elif choice == "5":
+            _print_sade_sati(sade_sati)
             input("\n  Press Enter to continue...")
         else:
             print("  Invalid choice, try again.")
@@ -647,9 +731,11 @@ def main() -> None:
     assert moon_pos is not None
     timeline = VimshottariCalculator().calculate(moon_pos, birth.datetime_utc.date())
     aspect_matrix = DrishtiCalculator().calculate(h.positions)
+    moon_sign_index = int(moon_pos.longitude / 30) % 12
+    sade_sati = calculate_sade_sati(moon_sign_index, birth.datetime_utc.date())
     print("  Done.")
 
-    _main_menu(h, timeline, aspect_matrix)
+    _main_menu(h, timeline, aspect_matrix, sade_sati)
 
 
 if __name__ == "__main__":
