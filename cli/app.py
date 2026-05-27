@@ -32,6 +32,9 @@ from nakshatra.core.enums.dignity import get_dignity, get_dignity_from_sign
 from nakshatra.core.enums.sign import Sign
 from nakshatra.analysis.dasha import VimshottariCalculator, DashaTimeline
 from nakshatra.analysis.dasha.models import DashaPeriod
+from nakshatra.analysis.drishti import DrishtiCalculator
+sys.path.insert(0, os.path.dirname(__file__))
+from drishti_display import print_aspect_matrix
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -581,7 +584,7 @@ def _menu_dasha(h: Horoscope, timeline: DashaTimeline) -> None:
             print("  Invalid choice, try again.")
 
 
-def _main_menu(h: Horoscope, timeline: DashaTimeline) -> None:
+def _main_menu(h: Horoscope, timeline: DashaTimeline, aspect_matrix: object) -> None:
     while True:
         print()
         print(_SEP)
@@ -590,6 +593,7 @@ def _main_menu(h: Horoscope, timeline: DashaTimeline) -> None:
         print("   1. Birth Chart (D1 — full detail)")
         print("   2. Divisional Charts")
         print("   3. Vimshottari Dasha")
+        print("   4. Graha Drishti (Planetary Aspects)")
         print("   0. Quit")
 
         choice = input("\n  Enter number: ").strip()
@@ -604,6 +608,9 @@ def _main_menu(h: Horoscope, timeline: DashaTimeline) -> None:
             _menu_divisional_charts(h)
         elif choice == "3":
             _menu_dasha(h, timeline)
+        elif choice == "4":
+            print_aspect_matrix(aspect_matrix)
+            input("\n  Press Enter to continue...")
         else:
             print("  Invalid choice, try again.")
 
@@ -635,9 +642,10 @@ def main() -> None:
     moon_pos = h.planet(Planet.MOON)
     assert moon_pos is not None
     timeline = VimshottariCalculator().calculate(moon_pos, birth.datetime_utc.date())
+    aspect_matrix = DrishtiCalculator().calculate(h.positions)
     print("  Done.")
 
-    _main_menu(h, timeline)
+    _main_menu(h, timeline, aspect_matrix)
 
 
 if __name__ == "__main__":
