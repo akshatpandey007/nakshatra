@@ -7,12 +7,18 @@ Usage:
 """
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+# Auto-detect ephe/ folder next to the project root
+_PROJECT_ROOT = os.path.join(os.path.dirname(__file__), "..")
+_DEFAULT_EPHE = os.path.join(_PROJECT_ROOT, "ephe")
+_EPHE_PATH: str | None = _DEFAULT_EPHE if os.path.isdir(_DEFAULT_EPHE) else None
 
 from nakshatra.core import (
     Ayanamsa,
@@ -522,15 +528,26 @@ def _main_menu(h: Horoscope, timeline: DashaTimeline) -> None:
 # ── entry point ───────────────────────────────────────────────────────────────
 
 def main() -> None:
+    global _EPHE_PATH
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--ephe", metavar="PATH", default=None)
+    args, _ = parser.parse_known_args()
+    if args.ephe:
+        _EPHE_PATH = args.ephe
+
     print()
     print(_SEP)
     print(f"  {'NAKSHATRA — VEDIC ASTROLOGY':^76}")
     print(_SEP)
+    if _EPHE_PATH:
+        print(f"  Ephemeris : {os.path.abspath(_EPHE_PATH)}")
 
     birth, *_ = _collect_birth_data()
 
     print("\n  Computing chart...")
-    h = HoroscopeCalculator().calculate(birth)
+    h = HoroscopeCalculator().calculate(
+        birth.model_copy(update={"ephemeris_path": _EPHE_PATH})
+    )
 
     moon_pos = h.planet(Planet.MOON)
     assert moon_pos is not None
