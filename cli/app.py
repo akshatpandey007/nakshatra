@@ -38,13 +38,17 @@ from nakshatra.analysis.sadesati import calculate_sade_sati, SadeSatiResult
 from nakshatra.analysis.maitri import calculate_maitri, MaitriResult
 from nakshatra.analysis.ashtakavarga import calculate_ashtakavarga, AshtakavargaResult
 from nakshatra.analysis.yoga import YogaCalculator, YogaMatch
-from nakshatra.analysis.transits import calculate_transits, TransitResult
+from nakshatra.analysis.transits import (
+    calculate_transits, TransitResult,
+    scan_transits, scan_dasha_period, ScanResult,
+)
 sys.path.insert(0, os.path.dirname(__file__))
 from drishti_display import print_aspect_matrix
 from maitri_display import print_maitri
 from ashtakavarga_display import print_ashtakavarga
 from yoga_display import print_yogas
 from transit_display import print_transits
+from transit_timeline_display import print_transit_timeline, print_dasha_transit_analysis
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -671,6 +675,119 @@ def _print_sade_sati(result: SadeSatiResult) -> None:
             print(f"                   {_fmt_date(future_dh[0].start)} → {_fmt_date(future_dh[0].end)}")
 
 
+def _menu_transits(
+    h: Horoscope,
+    timeline: DashaTimeline,
+    transits: TransitResult,
+    avarga: AshtakavargaResult,
+) -> None:
+    from datetime import date as _date
+    while True:
+        print()
+        print(_SEP)
+        print(f"  {'TRANSITS':^76}")
+        print(_SEP)
+        print("   1. Today's transits (current sky vs natal)")
+        print("   2. Transits for a specific date")
+        print("   3. Slow planet transit timeline (date range)  [Option C]")
+        print("   4. Transits during a dasha period             [Option B]")
+        print("   0. Back")
+
+        choice = input("\n  Enter number: ").strip()
+
+        if choice == "0":
+            return
+
+        elif choice == "1":
+            print_transits(transits, avarga)
+            input("\n  Press Enter to continue...")
+
+        elif choice == "2":
+            raw = input("\n  Enter date (YYYY-MM-DD): ").strip()
+            try:
+                from datetime import datetime as _dt, timezone
+                lookup_dt = _dt.strptime(raw, "%Y-%m-%d").replace(
+                    hour=12, tzinfo=timezone.utc
+                )
+                specific = calculate_transits(h, _EPHE_PATH, as_of=lookup_dt)
+                print_transits(specific, avarga)
+            except ValueError:
+                print("  Invalid date format. Use YYYY-MM-DD.")
+            input("\n  Press Enter to continue...")
+
+        elif choice == "3":
+            from datetime import date as _date
+            today = _date.today()
+            raw_start = input(f"\n  Start date (YYYY-MM-DD) [{today.strftime('%Y-%m-%d')}]: ").strip()
+            raw_end   = input(f"  End date   (YYYY-MM-DD) [{(today.replace(year=today.year+5)).strftime('%Y-%m-%d')}]: ").strip()
+            try:
+                start = _date.fromisoformat(raw_start) if raw_start else today
+                end   = _date.fromisoformat(raw_end)   if raw_end   else today.replace(year=today.year + 5)
+                months = (end.year - start.year) * 12 + (end.month - start.month) + 1
+                print(f"\n  Scanning {months} months — please wait...")
+                result = scan_transits(h, timeline, start, end, _EPHE_PATH)
+                print_transit_timeline(result)
+            except ValueError:
+                print("  Invalid date format. Use YYYY-MM-DD.")
+            input("\n  Press Enter to continue...")
+
+        elif choice == "4":
+            # Show Maha Dasha list, let user pick one, then optionally an Antar
+            from datetime import date as _date
+            today = _date.today()
+            print()
+            print(f"  {'#':<3} {'Maha Dasha':<12} {'Start':<14} {'End':<14}  Active?")
+            print("  " + "─" * 60)
+            for i, md in enumerate(timeline.maha_dashas, 1):
+                active = "◀ now" if md.contains(today) else ""
+                print(
+                    f"  {i:<3} {_PLANET_SHORT[md.lord]:<12}"
+                    f" {_fmt_date(md.start):<14} {_fmt_date(md.end):<14}  {active}"
+                )
+
+            raw = input("\n  Select Maha Dasha number: ").strip()
+            try:
+                idx = int(raw) - 1
+                if not (0 <= idx < len(timeline.maha_dashas)):
+                    print("  Invalid number.")
+                    input("\n  Press Enter to continue...")
+                    continue
+            except ValueError:
+                print("  Invalid input.")
+                input("\n  Press Enter to continue...")
+                continue
+
+            maha = timeline.maha_dashas[idx]
+
+            # Offer Antar Dasha sub-selection
+            print()
+            print(f"  Antar Dashas for {_PLANET_SHORT[maha.lord]}:")
+            print(f"  {'0':<3} {'(full Maha Dasha)':<12}")
+            for j, ad in enumerate(maha.sub_periods, 1):
+                active = "◀ now" if ad.contains(today) else ""
+                print(
+                    f"  {j:<3} {_PLANET_SHORT[ad.lord]:<12}"
+                    f" {_fmt_date(ad.start):<14} {_fmt_date(ad.end):<14}  {active}"
+                )
+
+            raw2 = input("\n  Select Antar Dasha (0 for full Maha): ").strip()
+            try:
+                aidx = int(raw2)
+            except ValueError:
+                aidx = 0
+
+            antar = maha.sub_periods[aidx - 1] if 1 <= aidx <= len(maha.sub_periods) else None
+            period = antar if antar else maha
+            months = (period.end.year - period.start.year) * 12 + (period.end.month - period.start.month) + 1
+            print(f"\n  Scanning {months} months — please wait...")
+            result = scan_dasha_period(h, timeline, maha, antar, _EPHE_PATH)
+            print_dasha_transit_analysis(result, h.positions, maha, antar)
+            input("\n  Press Enter to continue...")
+
+        else:
+            print("  Invalid choice, try again.")
+
+
 def _main_menu(
     h: Horoscope,
     timeline: DashaTimeline,
@@ -725,8 +842,7 @@ def _main_menu(
             print_yogas(yogas)
             input("\n  Press Enter to continue...")
         elif choice == "9":
-            print_transits(transits, avarga)
-            input("\n  Press Enter to continue...")
+            _menu_transits(h, timeline, transits, avarga)
         else:
             print("  Invalid choice, try again.")
 
