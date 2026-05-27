@@ -54,6 +54,26 @@ _MOOLATRIKONA: dict[int, tuple[int, float, float]] = {
 }
 
 
+def get_dignity_from_sign(planet_se_id: int, sign_index: int) -> Dignity | None:
+    """Return dignity for a planet in a divisional chart where only sign is known.
+
+    Moolatrikona is checked by sign only (degree range is not available in vargas).
+    Priority: Exalted > Moolatrikona > Own > Debilitated.
+    """
+    if planet_se_id not in _EXALTATION:
+        return None
+    if sign_index == _EXALTATION[planet_se_id]:
+        return Dignity.EXALTED
+    mt = _MOOLATRIKONA.get(planet_se_id)
+    if mt and sign_index == mt[0]:
+        return Dignity.MOOLATRIKONA
+    if sign_index in _OWN.get(planet_se_id, set()):
+        return Dignity.OWN
+    if sign_index == _DEBILITATION[planet_se_id]:
+        return Dignity.DEBILITATED
+    return None
+
+
 def get_dignity(planet_se_id: int, longitude: float) -> Dignity | None:
     """Return the strongest dignity for a planet at the given sidereal longitude.
 

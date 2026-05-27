@@ -22,7 +22,8 @@ from nakshatra.core import (
     Planet,
     VargaType,
 )
-from nakshatra.core.enums.dignity import get_dignity
+from nakshatra.core.enums.dignity import get_dignity, get_dignity_from_sign
+from nakshatra.core.enums.sign import Sign
 
 # ── formatting constants ──────────────────────────────────────────────────────
 
@@ -184,12 +185,20 @@ def _collect_birth_data() -> tuple[BirthData, str, str, str]:
 
 # ── chart display ─────────────────────────────────────────────────────────────
 
+def _house_number(planet_sign: Sign, lagna_sign: Sign) -> int:
+    return (planet_sign.value - lagna_sign.value) % 12 + 1
+
+
 def _print_d1_detail(h: Horoscope) -> None:
+    lagna_sign = h.houses.asc_sign
     print()
     print(_SEP)
     print(f"  {'D1 — RASI CHART (Birth Chart)':^76}")
     print(_SEP)
-    print(f"  {'Planet':<10} {'Sign':<14} {'Deg in Sign':>12}  {'Absolute':>12}  {'Nakshatra':<22} {'Pada'}  Status")
+    print(
+        f"  {'Planet':<10} {'H':>2}  {'Sign':<13} {'Deg in Sign':>12}  "
+        f"{'Nakshatra':<22} {'Pd'}  Status"
+    )
     print("  " + _SEP2)
 
     for planet in _PLANET_ORDER + [Planet.ASCENDANT]:
@@ -197,12 +206,12 @@ def _print_d1_detail(h: Horoscope) -> None:
         if pos is None:
             continue
         label  = _PLANET_LABELS[planet]
+        house  = _house_number(pos.sign, lagna_sign)
         status = _status(planet, pos.longitude, pos.is_retrograde)
         nak    = pos.nakshatra.name.replace("_", " ").title()
         print(
-            f"  {label:<10} {pos.sign.name.title():<14}"
+            f"  {label:<10} {house:>2}  {pos.sign.name.title():<13}"
             f" {_deg_in_sign(pos.longitude):>12}"
-            f"  {_dms_full(pos.longitude):>12}"
             f"  {nak:<22} {pos.nakshatra_pada}     {status}"
         )
 
@@ -213,27 +222,68 @@ def _print_varga_detail(h: Horoscope, vt: VargaType, title: str) -> None:
         print(f"  Chart D{int(vt)} not available.")
         return
 
-    print()
-    print(_SEP)
-    print(f"  {title:^76}")
-    print(_SEP)
-    print(f"  {'Planet':<12} {'Sign':<16} Status")
+    # Varga lagna determines house numbers
+    lagna_sign = chart.sign_of(Planet.ASCENDANT)
+    if lagna_sign is None:
+        print(f"  Chart D{int(vt)}: Lagna not available.")
+        return
+
+    is_d1 = vt == VargaType.D1
+    if is_d1:
+        print()
+        print(_SEP)
+        print(f"  {title:^76}")
+        print(_SEP)
+        print(
+            f"  {'Planet':<10} {'H':>2}  {'Sign':<13} {'Deg in Sign':>12}  "
+            f"{'Nakshatra':<22} {'Pd'}  Status"
+        )
+    else:
+        print()
+        print(_SEP)
+        print(f"  {title:^76}")
+        print(_SEP)
+        print(f"  {'Planet':<10} {'H':>2}  {'Sign':<13} {'Deg in Sign':>12}  Status")
     print("  " + _SEP2)
 
     for planet in _PLANET_ORDER + [Planet.ASCENDANT]:
         sign = chart.sign_of(planet)
         if sign is None:
             continue
-        label = _PLANET_LABELS[planet]
+        label  = _PLANET_LABELS[planet]
+        house  = _house_number(sign, lagna_sign)
+        d1_pos = h.planet(planet)
 
-        # For D1 we have full position data; for vargas only sign is available
-        status = ""
-        if vt == VargaType.D1:
-            pos = h.planet(planet)
-            if pos is not None:
-                status = _status(planet, pos.longitude, pos.is_retrograde)
+        # Degree in sign: only available in D1
+        deg_str = _deg_in_sign(d1_pos.longitude) if (is_d1 and d1_pos) else f"{'—':>12}"
 
-        print(f"  {label:<12} {sign.name.title():<16} {status}")
+        # Dignity: sign-based for all vargas
+        dignity_str = ""
+        se_id = _DIGNITY_SE_IDS.get(planet)
+        if se_id is not None:
+            d = get_dignity_from_sign(se_id, sign.value)
+            if d:
+                dignity_str = d.value
+
+        # Retrograde: physical property — same in every varga
+        retro_str = ""
+        if (
+            d1_pos is not None
+            and d1_pos.is_retrograde
+            and planet not in (Planet.RAHU, Planet.KETU, Planet.ASCENDANT)
+        ):
+            retro_str = "(R)"
+
+        status = " ".join(filter(None, [dignity_str, retro_str]))
+
+        if is_d1 and d1_pos:
+            nak = d1_pos.nakshatra.name.replace("_", " ").title()
+            print(
+                f"  {label:<10} {house:>2}  {sign.name.title():<13} {deg_str}"
+                f"  {nak:<22} {d1_pos.nakshatra_pada}     {status}"
+            )
+        else:
+            print(f"  {label:<10} {house:>2}  {sign.name.title():<13} {deg_str}  {status}")
 
 
 # ── menus ─────────────────────────────────────────────────────────────────────
@@ -256,10 +306,7 @@ def _menu_divisional_charts(h: Horoscope) -> None:
             if 0 <= idx < len(_VARGA_MENU):
                 vt, label = _VARGA_MENU[idx]
                 short_title = label.strip()
-                if vt == VargaType.D1:
-                    _print_d1_detail(h)
-                else:
-                    _print_varga_detail(h, vt, short_title)
+                _print_varga_detail(h, vt, short_title)
             else:
                 print("  Invalid choice, try again.")
         except ValueError:
