@@ -9,4 +9,4 @@ build/
 .mypy_cache/
 .ruff_cache/
 test_my_chart.py
-ephe/**
+ephe/**.DS_Store
